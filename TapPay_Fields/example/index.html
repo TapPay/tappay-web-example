@@ -89,45 +89,47 @@
     </div>
 
     <script src="https://code.jquery.com/jquery-3.2.1.min.js" integrity="sha256-hwg4gsxgFZhOsEEamdOYGBf13FyQuiTwlAQgxVSNgt4=" crossorigin="anonymous"></script>
-    <script src="https://js.tappaysdk.com/sdk/tpdirect/v5.24.0" integrity="sha256-cwVPPHf/jIcrQKgj0jg9XvwbZmTSVpH66BodGb9Ylcg=" crossorigin="anonymous"></script>
+    <script src="https://js.tappaysdk.com/sdk/tpdirect/v5.27.0" integrity="sha256-Y5DT7PyroMWbvhccTEqrBQ5j4F4Lmf7mkRi6OdK6evM=" crossorigin="anonymous"></script>
     <script>
         TPDirect.setupSDK(11327, 'app_whdEWBH8e8Lzy4N6BysVRRMILYORF6UxXbiOFsICkz0J9j1C0JUlCHv1tVJC', 'sandbox')
         TPDirect.card.setup({
             fields: {
                 number: {
                     element: '.form-control.card-number',
+                    // 卡號與 Email 沒有預設文字，請自行傳入 placeholder
                     placeholder: '**** **** **** ****'
                 },
+                // placeholder 為選填，未傳入時依 lang 套用預設文字 (zh-TW 顯示「月 / 年」)
                 expirationDate: {
-                    element: document.getElementById('tappay-expiration-date'),
-                    placeholder: 'MM / YY'
+                    element: document.getElementById('tappay-expiration-date')
                 },
                 ccv: {
-                    element: $('.form-control.ccv')[0],
-                    placeholder: '後三碼'
+                    element: $('.form-control.ccv')[0]
                 }
             },
             cardholder: {
                 name_en: {
-                    element: document.getElementById('name_en'),
-                    placeholder: 'English Name'
+                    element: document.getElementById('name_en')
                 },
                 email: {
                     element: document.getElementById('email'),
                     placeholder: 'Email'
                 },
                 phone: {
+                    // type: 'input' (預設) | 'select'；defaultValue 為 1–3 位數字，不含 +
                     country_code: {
                         element: document.getElementById('phone_country_code'),
-                        placeholder: '886'
+                        type: 'select',
+                        defaultValue: '886'
                     },
                     number: {
-                        element: document.getElementById('phone_number'),
-                        placeholder: '912345678'
+                        element: document.getElementById('phone_number')
                     }
                 }
 
             },
+            // 預設 placeholder 語系: 'en' | 'zh-TW'
+            lang: 'zh-TW',
             styles: {
                 'input': {
                     'color': 'gray'
@@ -155,7 +157,15 @@
             maskCreditCardNumberRange: {
                 beginIndex: 6,
                 endIndex: 11
-            }
+            },
+            // 以下遮罩參數皆為選填，預設 false，必須是 boolean
+            // 輸入完成、驗證通過並離開欄位後才會遮罩；重新點進欄位會清空並需重新輸入
+            // 遮罩只影響畫面顯示，getPrime 取得的仍是真實值
+            isMaskExpirationDate: true,   // 12 / 28 -> **/**
+            isMaskCcv: true,              // 123 -> ***
+            isMaskNameEn: true,           // JANE DOE -> J*** D**
+            isMaskEmail: true,            // kevin@gmail.com -> k***@gmail.com
+            isMaskPhoneNumber: true       // 912345678 -> 912***678
         })
         // listen for TapPay Field
         TPDirect.card.onUpdate(function (update) {

@@ -80,6 +80,52 @@ TPDirect.card.setup('#cardview-container', defaultCardViewStyle, {
 })
 ```
 
+### 欄位遮罩、預設 placeholder 與電話國碼 (選填)
+
+Card View 用法的新參數加在第三個參數 `config`，持卡人欄位 (含電話國碼設定) 加在第四個參數 `cardholder`。
+所有新參數皆為選填，不帶時與舊版行為相同；遮罩只影響畫面顯示，`getPrime()` 與 `onUpdate()` 一律使用真實值。
+完整的遮罩行為、遮罩格式、輸入規範與 `lang` 預設文字，請見 [TapPay Fields - 欄位遮罩與輸入規範說明](../TapPay_Fields#7-欄位遮罩與輸入規範說明)。
+
+| 參數 | 型別 | 預設 | 說明 |
+|---|---|---|---|
+| `isMaskExpirationDate` | boolean | `false` | 遮罩效期 |
+| `isMaskCcv` | boolean | `false` | 遮罩末三碼 |
+| `isMaskNameEn` | boolean | `false` | 遮罩持卡人英文姓名 |
+| `isMaskEmail` | boolean | `false` | 遮罩持卡人 Email |
+| `isMaskPhoneNumber` | boolean | `false` | 遮罩持卡人電話號碼 |
+| `lang` | `'en'` \| `'zh-TW'` | 無 | 預設 placeholder 語系，Card View 目前只影響效期欄位 (`zh-TW` 顯示「月 / 年」) |
+
+> `isMaskNameEn`、`isMaskEmail`、`isMaskPhoneNumber` 只在同時有設定對應的 `cardholder` 欄位時有作用。
+
+```javascript
+TPDirect.card.setup(
+    '#cardview-container',   // element
+    defaultCardViewStyle,    // style
+    {                        // config
+        isUsedCcv: true,
+        lang: 'zh-TW',
+        isMaskExpirationDate: true,
+        isMaskCcv: true,
+        isMaskNameEn: true,
+        isMaskEmail: true,
+        isMaskPhoneNumber: true
+    },
+    {                        // cardholder
+        name_en: { element: '#name-en' },
+        email: { element: '#email', placeholder: 'Email' },
+        phone: {
+            // type: 'input' (預設) | 'select'；defaultValue 為 1–3 位數字，不含 +
+            country_code: { element: '#phone-cc', type: 'select', defaultValue: '886' },
+            number: { element: '#phone-number' }
+        }
+    }
+)
+```
+
+- 遮罩參數必須是 boolean，傳入其他型別時 console 會顯示 type error，且該次 `setup` 不會執行。
+- 效期輸入完成後會自動遮罩；卡號被改成新的完整卡號時，已遮罩的末三碼會被清除，需重新輸入。
+- 電話國碼設定 (`type`、`defaultValue`、`countryCodes`) 請見 [TapPay Fields - 電話國碼設定](../TapPay_Fields#電話國碼設定)。
+
 ### Step 4
 
 設定 `TPDirect.card.onUpdate(function(update){})` 去取得使用者輸入表單的狀況

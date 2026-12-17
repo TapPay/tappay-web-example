@@ -7,7 +7,7 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.2.13/semantic.min.css">
     <script src="https://code.jquery.com/jquery-1.10.1.min.js"></script>
-    <script src="https://js.tappaysdk.com/sdk/tpdirect/v5.19.2" integrity="sha256-Q1ER14FSKidfPCI3JVsg+Ad9QMDo/QxUJ1uZoR8GLkU=" crossorigin="anonymous"></script>
+    <script src="https://js.tappaysdk.com/sdk/tpdirect/v5.27.0" integrity="sha256-Y5DT7PyroMWbvhccTEqrBQ5j4F4Lmf7mkRi6OdK6evM=" crossorigin="anonymous"></script>
     <title>Direct Pay - iframe</title>
     <script>
         TPDirect.setupSDK(11327, 'app_whdEWBH8e8Lzy4N6BysVRRMILYORF6UxXbiOFsICkz0J9j1C0JUlCHv1tVJC', 'sandbox')
@@ -45,6 +45,22 @@
                         <label>信用卡</label>
                         <div id="tappay-iframe"></div>
                     </div>
+                    <div class="field">
+                        <label>English Name</label>
+                        <div id="name-en" style="height: 40px;"></div>
+                    </div>
+                    <div class="field">
+                        <label>Email</label>
+                        <div id="email" style="height: 40px;"></div>
+                    </div>
+                    <div class="field">
+                        <label>Country Code</label>
+                        <div id="phone-cc" style="height: 40px;"></div>
+                    </div>
+                    <div class="field">
+                        <label>Phone Number</label>
+                        <div id="phone-number" style="height: 40px;"></div>
+                    </div>
                 </form>
 
                 <br>
@@ -81,9 +97,29 @@
             maskCreditCardNumberRange: {
                 beginIndex: 6,
                 endIndex: 11
+            },
+            // 預設 placeholder 語系: 'en' | 'zh-TW'，Card View 目前只影響效期欄位
+            lang: 'zh-TW',
+            // 以下遮罩參數皆為選填，預設 false，必須是 boolean
+            // 遮罩只影響畫面顯示，getPrime 取得的仍是真實值
+            isMaskExpirationDate: true,
+            isMaskCcv: true,
+            // 以下三個只在有設定對應的 cardholder 欄位時有作用
+            isMaskNameEn: true,
+            isMaskEmail: true,
+            isMaskPhoneNumber: true
+        }
+        // Card View 的持卡人欄位設定在第四個參數
+        var cardholder = {
+            name_en: { element: '#name-en' },
+            email: { element: '#email', placeholder: 'Email' },
+            phone: {
+                // type: 'input' (預設) | 'select'；defaultValue 為 1–3 位數字，不含 +
+                country_code: { element: '#phone-cc', type: 'select', defaultValue: '886' },
+                number: { element: '#phone-number' }
             }
         }
-        TPDirect.card.setup('#tappay-iframe', defaultCardViewStyle, config)
+        TPDirect.card.setup('#tappay-iframe', defaultCardViewStyle, config, cardholder)
         TPDirect.card.onUpdate(function (update) {
 
             var submitButton = document.querySelector('#submit')
